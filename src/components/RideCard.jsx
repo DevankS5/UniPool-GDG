@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
-import { User, Clock, MapPin, AlertTriangle, MessageCircle, Map } from 'lucide-react';
+import { User, Clock, MapPin, AlertTriangle, MessageCircle, Map, CheckCircle, XCircle } from 'lucide-react';
 import { useRideStore } from '../context/RideContext';
 import ChatModal from './ChatModal';
 
 const RideCard = ({ ride }) => {
-  const { user, joinRide, leaveRide } = useRideStore();
-  const { destination, time, currentRiders, maxSeats, status, vehicleType, messages } = ride;
+  const { user, joinRide, leaveRide, deleteRide, completeRide } = useRideStore();
+  const { destination, time, currentRiders, maxSeats, status, vehicleType, messages, creator } = ride;
   const [isChatOpen, setIsChatOpen] = useState(false);
 
   const isJoined = currentRiders.some(r => r.studentID === user.studentID);
+  const isCreator = creator.studentID === user.studentID;
   const seatsLeft = maxSeats - currentRiders.length;
   
   // Cost Logic (Phase 3)
@@ -42,7 +43,7 @@ const RideCard = ({ ride }) => {
                       <p className="text-sm text-gray-500 mb-1">Riders:</p>
                       {currentRiders.map(r => (
                           <div key={r.studentID} className="flex items-center gap-2 text-sm">
-                              <User size={14} /> {r.name}
+                              <User size={14} /> {r.name} {r.studentID === creator.studentID && <span className="text-xs text-blue-500">(Host)</span>}
                           </div>
                       ))}
                   </div>
@@ -54,12 +55,30 @@ const RideCard = ({ ride }) => {
                           Share
                       </button>
                   </div>
-                  <button 
-                    onClick={() => leaveRide(ride.id)}
-                    className="w-full bg-gray-800 text-white py-2 rounded hover:bg-gray-700"
-                  >
-                      Complete / Leave Ride
-                  </button>
+                  
+                  {isCreator ? (
+                    <div className="flex gap-2 mt-4">
+                      <button 
+                        onClick={() => deleteRide(ride.id)}
+                        className="flex-1 bg-gray-200 text-gray-700 py-2 rounded hover:bg-gray-300 flex items-center justify-center gap-1"
+                      >
+                        <XCircle size={16} /> Cancel
+                      </button>
+                      <button 
+                        onClick={() => completeRide(ride.id)}
+                        className="flex-1 bg-green-600 text-white py-2 rounded hover:bg-green-700 flex items-center justify-center gap-1"
+                      >
+                        <CheckCircle size={16} /> Complete
+                      </button>
+                    </div>
+                  ) : (
+                    <button 
+                      onClick={() => leaveRide(ride.id)}
+                      className="w-full bg-gray-800 text-white py-2 rounded hover:bg-gray-700 mt-2"
+                    >
+                        Leave Ride
+                    </button>
+                  )}
               </div>
           </div>
       )
@@ -121,7 +140,7 @@ const RideCard = ({ ride }) => {
           )}
 
           <a 
-            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(destination.name)}`}
+            href={destination.mapLink || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(destination.name)}`}
             target="_blank"
             rel="noopener noreferrer"
             className="p-2 bg-gray-100 text-gray-600 rounded-full hover:bg-gray-200"
@@ -137,6 +156,13 @@ const RideCard = ({ ride }) => {
              >
                Leave
              </button>
+          ) : isCreator ? (
+            <button 
+              onClick={() => deleteRide(ride.id)}
+              className="bg-red-100 text-red-600 px-4 py-2 rounded font-medium hover:bg-red-200 transition-colors flex items-center gap-1"
+            >
+              <XCircle size={16} /> Cancel
+            </button>
           ) : (
               <button 
               onClick={() => joinRide(ride.id)}

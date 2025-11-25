@@ -15,23 +15,32 @@ const RideBoard = () => {
   }).sort((a, b) => new Date(a.time) - new Date(b.time));
 
   return (
-    <div className="min-h-screen bg-gray-100 pb-20">
+    <div className="min-h-screen bg-gray-50 pb-20 font-sans">
       {/* Header */}
-      <header className="bg-white shadow-sm sticky top-0 z-10">
+      <header className="bg-gradient-to-r from-blue-600 to-blue-800 shadow-lg sticky top-0 z-10 text-white">
         <div className="max-w-md mx-auto px-4 py-4 flex justify-between items-center">
-          <h1 className="text-2xl font-bold text-blue-600">UniPool</h1>
           <div className="flex items-center gap-2">
+            <div className="bg-white p-1.5 rounded-lg">
+              <span className="text-blue-700 font-black text-xl tracking-tighter">UP</span>
+            </div>
+            <h1 className="text-2xl font-bold tracking-tight">UniPool</h1>
+          </div>
+          <div className="flex items-center gap-3">
              <button 
                onClick={() => {
-                 localStorage.removeItem('unipool_rides');
-                 window.location.reload();
+                 if(confirm('Reset all data?')) {
+                    localStorage.removeItem('unipool_rides');
+                    window.location.reload();
+                 }
                }}
-               className="text-xs text-red-500 hover:text-red-700 mr-2"
+               className="text-xs bg-white/20 hover:bg-white/30 px-2 py-1 rounded text-white transition-colors"
              >
-               Reset Demo
+               Reset
              </button>
-             <span className="text-sm text-gray-500">S12345</span>
-             <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold">U</div>
+             <div className="flex items-center gap-2 bg-blue-900/30 px-3 py-1 rounded-full border border-blue-400/30">
+                <span className="text-xs font-medium text-blue-100">S12345</span>
+                <div className="w-6 h-6 bg-white text-blue-700 rounded-full flex items-center justify-center text-xs font-bold">U</div>
+             </div>
           </div>
         </div>
         
@@ -39,7 +48,7 @@ const RideBoard = () => {
         <div className="max-w-md mx-auto px-4 pb-4 overflow-x-auto flex gap-2 no-scrollbar">
           <button 
             onClick={() => setFilter('all')}
-            className={`px-4 py-1 rounded-full text-sm whitespace-nowrap ${filter === 'all' ? 'bg-gray-800 text-white' : 'bg-gray-200 text-gray-700'}`}
+            className={`px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-all ${filter === 'all' ? 'bg-white text-blue-700 shadow-md' : 'bg-blue-700/50 text-blue-100 hover:bg-blue-700'}`}
           >
             All Rides
           </button>
@@ -47,7 +56,7 @@ const RideBoard = () => {
             <button 
               key={d.id}
               onClick={() => setFilter(d.id)}
-              className={`px-4 py-1 rounded-full text-sm whitespace-nowrap ${filter === d.id ? 'bg-gray-800 text-white' : 'bg-gray-200 text-gray-700'}`}
+              className={`px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-all ${filter === d.id ? 'bg-white text-blue-700 shadow-md' : 'bg-blue-700/50 text-blue-100 hover:bg-blue-700'}`}
             >
               To {d.name}
             </button>
@@ -76,9 +85,9 @@ const RideBoard = () => {
       {/* Floating Action Button */}
       <button 
         onClick={() => setIsModalOpen(true)}
-        className="fixed bottom-6 right-6 bg-blue-600 text-white p-4 rounded-full shadow-lg hover:bg-blue-700 transition-transform hover:scale-105"
+        className="fixed bottom-6 right-6 bg-gradient-to-r from-blue-600 to-blue-700 text-white p-4 rounded-full shadow-xl hover:shadow-2xl hover:scale-105 transition-all z-20 flex items-center justify-center"
       >
-        <Plus size={24} />
+        <Plus size={28} />
       </button>
 
       {isModalOpen && <CreateRideModal onClose={() => setIsModalOpen(false)} />}

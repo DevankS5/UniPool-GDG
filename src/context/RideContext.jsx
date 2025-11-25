@@ -6,9 +6,11 @@ const RideContext = createContext();
 export const useRideStore = () => useContext(RideContext);
 
 const MOCK_DESTINATIONS = [
-  { id: 'metro', name: 'Metro Station', price: 100 },
-  { id: 'gate1', name: 'Gate 1', price: 50 },
-  { id: 'city_center', name: 'City Center', price: 200 },
+  { id: 'metro', name: 'Metro Station', price: 100, mapLink: 'https://goo.gl/maps/example1' },
+  { id: 'gate1', name: 'Gate 1', price: 50, mapLink: 'https://goo.gl/maps/example2' },
+  { id: 'city_center', name: 'City Center', price: 200, mapLink: 'https://goo.gl/maps/example3' },
+  { id: 'mall', name: 'Grand Mall', price: 150, mapLink: 'https://goo.gl/maps/example4' },
+  { id: 'airport', name: 'Airport', price: 500, mapLink: 'https://goo.gl/maps/example5' },
 ];
 
 const INITIAL_USER = {
@@ -68,6 +70,16 @@ const generateMockRides = () => {
       currentRiders: [MOCK_USERS[1], MOCK_USERS[2], MOCK_USERS[4]],
       status: 'OPEN',
       vehicleType: 'cab'
+    },
+    {
+      id: 'mock5',
+      creator: INITIAL_USER,
+      destination: MOCK_DESTINATIONS[3], // Grand Mall
+      time: new Date(now.getTime() + 60 * 60000).toISOString(), // +1 hour
+      maxSeats: 3,
+      currentRiders: [INITIAL_USER],
+      status: 'OPEN',
+      vehicleType: 'auto'
     }
   ];
 };
@@ -155,6 +167,16 @@ export const RideProvider = ({ children }) => {
       }).filter(ride => ride.currentRiders.length > 0)); // Auto-delete if empty
   };
 
+  const deleteRide = (rideId) => {
+    setRides(prev => prev.filter(ride => ride.id !== rideId));
+    toast.success('Ride cancelled successfully.');
+  };
+
+  const completeRide = (rideId) => {
+    setRides(prev => prev.filter(ride => ride.id !== rideId));
+    toast.success('Ride completed! Hope you saved money!');
+  };
+
   const sendMessage = (rideId, text) => {
     setRides(prev => prev.map(ride => {
       if (ride.id === rideId) {
@@ -177,6 +199,8 @@ export const RideProvider = ({ children }) => {
       createRide, 
       joinRide, 
       leaveRide,
+      deleteRide,
+      completeRide,
       sendMessage,
       destinations: MOCK_DESTINATIONS 
     }}>
